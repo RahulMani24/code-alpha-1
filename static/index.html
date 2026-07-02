@@ -1,0 +1,275 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Iris Species Classifier & Analytics Dashboard</title>
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700&family=Plus+Jakarta+Sans:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <!-- FontAwesome Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- Chart.js CDN -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+    <div class="background-glow"></div>
+    
+    <div class="dashboard-container">
+        <!-- Sidebar Navigation / Header -->
+        <header class="app-header">
+            <div class="logo-area">
+                <div class="logo-icon"><i class="fa-solid fa-seedling"></i></div>
+                <div class="logo-text">
+                    <h1>Iris Classifier</h1>
+                    <span>Machine Learning Task 1</span>
+                </div>
+            </div>
+            
+            <div class="model-badge">
+                <span class="pulse-indicator"></span>
+                <span id="header-model-name">Random Forest Classifier</span>
+                <span class="divider">|</span>
+                <span id="header-model-accuracy">96.7% Acc</span>
+            </div>
+        </header>
+
+        <!-- Main Dashboard Content Grid -->
+        <main class="dashboard-grid">
+            
+            <!-- Column 1: Feature Input Sliders -->
+            <section class="card control-panel animate-fade-in">
+                <div class="card-header">
+                    <h2><i class="fa-solid fa-sliders"></i> Flower Measurements</h2>
+                    <p>Adjust the sliders to see predictions update in real-time</p>
+                </div>
+                
+                <div class="sliders-container">
+                    <!-- Sepal Length -->
+                    <div class="slider-group">
+                        <div class="slider-info">
+                            <label for="sepal_length">Sepal Length</label>
+                            <span class="value-display"><span id="val-sepal_length">5.8</span> cm</span>
+                        </div>
+                        <input type="range" id="sepal_length" min="4.0" max="8.0" step="0.1" value="5.8">
+                        <div class="slider-bounds"><span>4.0 cm</span><span>8.0 cm</span></div>
+                    </div>
+                    
+                    <!-- Sepal Width -->
+                    <div class="slider-group">
+                        <div class="slider-info">
+                            <label for="sepal_width">Sepal Width</label>
+                            <span class="value-display"><span id="val-sepal_width">3.0</span> cm</span>
+                        </div>
+                        <input type="range" id="sepal_width" min="2.0" max="4.5" step="0.1" value="3.0">
+                        <div class="slider-bounds"><span>2.0 cm</span><span>4.5 cm</span></div>
+                    </div>
+                    
+                    <!-- Petal Length -->
+                    <div class="slider-group">
+                        <div class="slider-info">
+                            <label for="petal_length">Petal Length</label>
+                            <span class="value-display"><span id="val-petal_length">4.35</span> cm</span>
+                        </div>
+                        <input type="range" id="petal_length" min="1.0" max="7.0" step="0.1" value="4.35">
+                        <div class="slider-bounds"><span>1.0 cm</span><span>7.0 cm</span></div>
+                    </div>
+                    
+                    <!-- Petal Width -->
+                    <div class="slider-group">
+                        <div class="slider-info">
+                            <label for="petal_width">Petal Width</label>
+                            <span class="value-display"><span id="val-petal_width">1.3</span> cm</span>
+                        </div>
+                        <input type="range" id="petal_width" min="0.1" max="2.5" step="0.1" value="1.3">
+                        <div class="slider-bounds"><span>0.1 cm</span><span>2.5 cm</span></div>
+                    </div>
+                </div>
+
+                <div class="control-actions">
+                    <button id="reset-btn" class="btn btn-secondary">
+                        <i class="fa-solid fa-rotate-left"></i> Reset to Average
+                    </button>
+                </div>
+            </section>
+
+            <!-- Column 2: Prediction Results -->
+            <section class="card prediction-panel animate-fade-in" style="animation-delay: 0.1s;">
+                <div class="card-header">
+                    <h2><i class="fa-solid fa-wand-magic-sparkles"></i> Classification Output</h2>
+                    <p>Model output based on current parameters</p>
+                </div>
+                
+                <div class="prediction-display">
+                    <!-- Dynamic Flower Cards based on species -->
+                    <div id="flower-card" class="flower-card setosa">
+                        <div class="flower-illustration">
+                            <i class="fa-solid fa-leaf"></i>
+                        </div>
+                        <h3 id="predicted-species-name">Iris Setosa</h3>
+                        <p id="species-description">Known for its small, narrow petals and wide sepals. Typically found in wet meadows and marshes.</p>
+                    </div>
+                </div>
+
+                <div class="confidence-container">
+                    <h4>Probability Distribution</h4>
+                    <div class="confidence-bars">
+                        <!-- Setosa -->
+                        <div class="confidence-bar-group">
+                            <div class="bar-info">
+                                <span>Iris Setosa</span>
+                                <span id="prob-setosa">0%</span>
+                            </div>
+                            <div class="bar-track">
+                                <div id="bar-fill-setosa" class="bar-fill setosa-fill" style="width: 0%;"></div>
+                            </div>
+                        </div>
+                        <!-- Versicolor -->
+                        <div class="confidence-bar-group">
+                            <div class="bar-info">
+                                <span>Iris Versicolor</span>
+                                <span id="prob-versicolor">0%</span>
+                            </div>
+                            <div class="bar-track">
+                                <div id="bar-fill-versicolor" class="bar-fill versicolor-fill" style="width: 0%;"></div>
+                            </div>
+                        </div>
+                        <!-- Virginica -->
+                        <div class="confidence-bar-group">
+                            <div class="bar-info">
+                                <span>Iris Virginica</span>
+                                <span id="prob-virginica">0%</span>
+                            </div>
+                            <div class="bar-track">
+                                <div id="bar-fill-virginica" class="bar-fill virginica-fill" style="width: 0%;"></div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Column 3: Live Interactive Visualization -->
+            <section class="card visualization-panel animate-fade-in" style="animation-delay: 0.2s;">
+                <div class="card-header">
+                    <h2><i class="fa-solid fa-chart-scatter"></i> Live Feature Mapping</h2>
+                    <p>Current measurements (marked in white) mapped against the full dataset</p>
+                </div>
+                <div class="chart-wrapper">
+                    <canvas id="scatterChart"></canvas>
+                </div>
+                <div class="chart-selectors">
+                    <button class="axis-btn active" data-x="petal_length" data-y="petal_width">Petal Length vs Width</button>
+                    <button class="axis-btn" data-x="sepal_length" data-y="sepal_width">Sepal Length vs Width</button>
+                </div>
+            </section>
+
+            <!-- Bottom Row: Model Analysis & Evaluation -->
+            <section class="card analysis-panel animate-fade-in" style="grid-column: 1 / -1; animation-delay: 0.3s;">
+                <div class="card-header">
+                    <h2><i class="fa-solid fa-chart-line"></i> Model Performance & Diagnostics</h2>
+                    <p>Performance metrics evaluated on test partition (20% of dataset)</p>
+                </div>
+                
+                <div class="analysis-grid">
+                    <!-- Metrics Summary -->
+                    <div class="analysis-col">
+                        <h3>Model Architecture</h3>
+                        <div class="metrics-grid">
+                            <div class="metric-box">
+                                <span class="metric-label">Best Estimator</span>
+                                <span class="metric-value" id="metrics-model-type">Random Forest</span>
+                            </div>
+                            <div class="metric-box">
+                                <span class="metric-label">Accuracy Score</span>
+                                <span class="metric-value accent-green" id="metrics-accuracy">96.67%</span>
+                            </div>
+                            <div class="metric-box">
+                                <span class="metric-label">Dataset Split</span>
+                                <span class="metric-value">80 / 20</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Confusion Matrix -->
+                    <div class="analysis-col">
+                        <h3>Confusion Matrix</h3>
+                        <div class="confusion-matrix-wrapper">
+                            <div class="cm-grid">
+                                <div></div>
+                                <div class="cm-header-label">Setosa</div>
+                                <div class="cm-header-label">Versicolor</div>
+                                <div class="cm-header-label">Virginica</div>
+                                
+                                <div class="cm-row-label">Setosa</div>
+                                <div class="cm-cell" id="cm-0-0">0</div>
+                                <div class="cm-cell" id="cm-0-1">0</div>
+                                <div class="cm-cell" id="cm-0-2">0</div>
+                                
+                                <div class="cm-row-label">Versicolor</div>
+                                <div class="cm-cell" id="cm-1-0">0</div>
+                                <div class="cm-cell" id="cm-1-1">0</div>
+                                <div class="cm-cell" id="cm-1-2">0</div>
+                                
+                                <div class="cm-row-label">Virginica</div>
+                                <div class="cm-cell" id="cm-2-0">0</div>
+                                <div class="cm-cell" id="cm-2-1">0</div>
+                                <div class="cm-cell" id="cm-2-2">0</div>
+                            </div>
+                            <div class="cm-legend">
+                                <span>Rows: Actual</span>
+                                <span>Columns: Predicted</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Classification Report -->
+                    <div class="analysis-col">
+                        <h3>Precision, Recall & F1-Score</h3>
+                        <div class="table-wrapper">
+                            <table class="report-table">
+                               <thead>
+                                   <tr>
+                                       <th>Species</th>
+                                       <th>Precision</th>
+                                       <th>Recall</th>
+                                       <th>F1-Score</th>
+                                   </tr>
+                               </thead>
+                               <tbody>
+                                   <tr id="report-row-setosa">
+                                       <td class="species-col"><span class="color-dot dot-setosa"></span> Setosa</td>
+                                       <td class="prec">0.00</td>
+                                       <td class="rec">0.00</td>
+                                       <td class="f1">0.00</td>
+                                   </tr>
+                                   <tr id="report-row-versicolor">
+                                       <td class="species-col"><span class="color-dot dot-versicolor"></span> Versicolor</td>
+                                       <td class="prec">0.00</td>
+                                       <td class="rec">0.00</td>
+                                       <td class="f1">0.00</td>
+                                   </tr>
+                                   <tr id="report-row-virginica">
+                                       <td class="species-col"><span class="color-dot dot-virginica"></span> Virginica</td>
+                                       <td class="prec">0.00</td>
+                                       <td class="rec">0.00</td>
+                                       <td class="f1">0.00</td>
+                                   </tr>
+                               </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+            </section>
+        </main>
+        
+        <footer class="app-footer">
+            <p>CodeAlpha Data Science Internship Task 1 © 2026. Made with <i class="fa-solid fa-heart text-danger"></i> & Python / FastAPI.</p>
+        </footer>
+    </div>
+
+    <!-- JS Scripts -->
+    <script src="script.js"></script>
+</body>
+</html>
